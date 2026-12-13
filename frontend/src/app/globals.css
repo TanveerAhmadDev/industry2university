@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --canvas: 246 245 241;
+    --surface: 255 255 255;
+    --subtle: 250 249 246;
+    --line: 227 225 217;
+    --ink: 22 22 17;
+    --muted: 108 106 95;
+    --faint: 163 160 147;
+    --accent: 27 94 75;
+    --accent-dark: 20 71 57;
+    --accent-soft: 228 238 233;
+    --accent-fg: 255 255 255;
+    --danger: 168 50 29;
+    --warn: 138 90 0;
+    --info: 43 76 126;
+    --shadow: 22 22 17;
+    color-scheme: light;
+  }
+  .dark {
+    --canvas: 15 16 14;
+    --surface: 24 25 22;
+    --subtle: 30 31 28;
+    --line: 46 48 43;
+    --ink: 236 235 228;
+    --muted: 162 160 150;
+    --faint: 112 110 102;
+    --accent: 86 190 152;
+    --accent-dark: 120 210 176;
+    --accent-soft: 26 50 42;
+    --accent-fg: 8 22 17;
+    --danger: 240 128 106;
+    --warn: 232 182 84;
+    --info: 134 168 232;
+    --shadow: 0 0 0;
+    color-scheme: dark;
+  }
+
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { @apply bg-canvas text-ink text-[15px] leading-relaxed; }
+  h1, h2, h3 { @apply tracking-tight; }
+  ::selection { background: rgb(var(--accent) / .22); }
+  :focus-visible { outline: 2px solid rgb(var(--accent) / .55); outline-offset: 2px; }
+  input[type='checkbox'] { accent-color: rgb(var(--accent)); width: 16px; height: 16px; }
+  input[type='date'], input[type='datetime-local'] { color-scheme: inherit; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+}
+
+@layer utilities {
+  /* Soft dotted backdrop used behind hero areas */
+  .bg-dots {
+    background-image: radial-gradient(rgb(var(--ink) / .09) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
