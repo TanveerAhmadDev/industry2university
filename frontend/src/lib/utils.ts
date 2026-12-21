@@ -55,11 +55,11 @@ export function initials(name?: string | null) {
 
 /** Stable pastel tone for an avatar, picked from the name */
 const AVATAR_TONES = [
-  'bg-accent/15 text-accent-dark',
+  'bg-accent/15 text-accent',
   'bg-info/15 text-info',
   'bg-warn/15 text-warn',
   'bg-danger/10 text-danger',
-  'bg-ink/10 text-ink',
+  'bg-success/15 text-success',
 ];
 export function avatarTone(seed: string) {
   let h = 0;
@@ -73,11 +73,11 @@ export function greeting() {
 }
 
 export const STATUS: Record<ProjectStatus, { label: string; dot: string; pill: string; step: number }> = {
-  open: { label: 'Open', dot: 'bg-accent', pill: 'bg-accent/10 text-accent-dark ring-accent/20', step: 0 },
+  open: { label: 'Open', dot: 'bg-accent', pill: 'bg-accent/10 text-accent ring-accent/20', step: 0 },
   awarded: { label: 'Awarded', dot: 'bg-warn', pill: 'bg-warn/10 text-warn ring-warn/25', step: 1 },
   assigned: { label: 'Team assigned', dot: 'bg-info', pill: 'bg-info/10 text-info ring-info/20', step: 2 },
   in_progress: { label: 'In progress', dot: 'bg-info', pill: 'bg-info/10 text-info ring-info/20', step: 3 },
-  completed: { label: 'Completed', dot: 'bg-ink', pill: 'bg-ink/[0.07] text-ink ring-ink/15', step: 4 },
+  completed: { label: 'Completed', dot: 'bg-success', pill: 'bg-success/10 text-success ring-success/20', step: 4 },
   cancelled: { label: 'Cancelled', dot: 'bg-faint', pill: 'bg-ink/5 text-muted ring-ink/10', step: -1 },
 };
 

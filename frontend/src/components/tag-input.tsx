@@ -16,9 +16,9 @@ export function TagInput({ value, onChange, placeholder }: { value: string[]; on
   };
 
   return (
-    <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5 shadow-card transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-glow">
+    <div className="flex min-h-9 flex-wrap items-center gap-1 rounded-lg border border-line bg-surface px-1.5 py-1 transition-[border-color,box-shadow] hover:border-faint/60 focus-within:border-accent focus-within:shadow-glow">
       {value.map((t) => (
-        <span key={t} className="inline-flex items-center gap-1 rounded-md bg-accent-soft py-0.5 pl-2 pr-1 text-xs font-medium text-accent-dark">
+        <span key={t} className="inline-flex h-6 items-center gap-1 rounded-md border border-line bg-subtle pl-2 pr-0.5 text-xs font-medium">
           {t}
           <button type="button" onClick={() => onChange(value.filter((x) => x !== t))} className="rounded p-0.5 text-muted hover:text-ink" aria-label={`Remove ${t}`}>
             <X className="h-3 w-3" />
@@ -31,7 +31,7 @@ export function TagInput({ value, onChange, placeholder }: { value: string[]; on
         onKeyDown={onKey}
         onBlur={commit}
         placeholder={value.length ? '' : placeholder}
-        className="min-w-[8ch] flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-faint"
+        className="min-w-[8ch] flex-1 bg-transparent px-1 text-[13px] outline-none placeholder:text-faint"
       />
     </div>
   );

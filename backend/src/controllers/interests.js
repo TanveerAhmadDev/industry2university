@@ -6,9 +6,6 @@ const { getProjectAccess } = require('../utils/access');
 module.exports = wrapAll({
   // Student shows interest -> goes to their own university admin only
   async create(req, res) {
-    if (!req.user.isVerified) {
-      throw new ApiError(403, 'Your university admin must verify your account first');
-    }
     const { project } = await getProjectAccess(req.user, req.params.id);
     if (project.status !== 'open') throw new ApiError(400, 'Project is not open');
     if (project.interest_deadline && new Date(project.interest_deadline) < new Date()) {

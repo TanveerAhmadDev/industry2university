@@ -31,7 +31,7 @@ db/schema.sql
 | Register | POST /auth/register/industry, /university, /student | public |
 | Login / me | POST /auth/login, GET /auth/me | any |
 | Universities list | GET /universities | public |
-| Verify student | GET /students, PATCH /students/:id/verify | uni_admin |
+| List students | GET /students | uni_admin |
 | Post problem | POST /projects | industry |
 | Feed / my projects | GET /projects?scope=feed\|assigned\|awarded | by role |
 | Show interest | POST /projects/:id/interest, GET /interests/mine | student |

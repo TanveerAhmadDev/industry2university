@@ -48,8 +48,8 @@ export default function LoginPage() {
         </Field>
         <Button type="submit" size="lg" loading={busy} className="w-full">Sign in {!busy && <ArrowRight className="h-4 w-4" />}</Button>
       </form>
-      <p className="mt-6 text-sm text-muted">
-        New here? <Link href="/register" className="font-medium text-ink underline underline-offset-4">Create an account</Link>
+      <p className="mt-5 text-[13px] text-muted">
+        New here? <Link href="/register" className="font-medium text-accent hover:underline underline-offset-4">Create an account</Link>
       </p>
     </AuthLayout>
   );

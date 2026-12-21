@@ -39,11 +39,11 @@ export default function InterestsPage() {
                 const c = INTEREST_CHIP[i.status];
                 return (
                   <Link key={i.id} href={`/dashboard/projects/${i.project_id}`}
-                    className="group grid items-center gap-x-6 gap-y-2 border-b border-line px-5 py-4 transition-colors last:border-0 hover:bg-subtle md:grid-cols-[1fr_130px_140px_90px_16px]">
+                    className="group grid items-center gap-x-5 gap-y-2 border-b border-line px-4 py-2.5 transition-colors last:border-0 hover:bg-subtle md:grid-cols-[1fr_130px_140px_90px_16px]">
                     <div className="flex min-w-0 items-start gap-3">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-dark"><Heart className="h-4 w-4" /></span>
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-line bg-subtle text-muted"><Heart className="h-3.5 w-3.5" /></span>
                       <div className="min-w-0">
-                        <p className="truncate font-medium group-hover:text-accent-dark">{i.title}</p>
+                        <p className="truncate text-[13px] font-medium group-hover:text-accent">{i.title}</p>
                         {i.message && <p className="mt-0.5 truncate text-[13px] text-muted">“{i.message}”</p>}
                       </div>
                     </div>

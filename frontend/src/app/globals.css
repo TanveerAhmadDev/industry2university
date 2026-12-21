@@ -4,47 +4,59 @@
 
 @layer base {
   :root {
-    --canvas: 246 245 241;
+    /* Cool neutral greys + one vivid blue accent (SaaS dashboard look) */
+    --canvas: 250 250 251;
     --surface: 255 255 255;
-    --subtle: 250 249 246;
-    --line: 227 225 217;
-    --ink: 22 22 17;
-    --muted: 108 106 95;
-    --faint: 163 160 147;
-    --accent: 27 94 75;
-    --accent-dark: 20 71 57;
-    --accent-soft: 228 238 233;
+    --subtle: 244 244 246;
+    --line: 228 228 232;
+    --ink: 15 15 18;
+    --muted: 88 88 98;
+    --faint: 150 150 160;
+    --accent: 37 99 235;
+    --accent-dark: 29 78 216;
+    --accent-soft: 236 242 255;
     --accent-fg: 255 255 255;
-    --danger: 168 50 29;
-    --warn: 138 90 0;
-    --info: 43 76 126;
-    --shadow: 22 22 17;
+    --success: 21 128 61;
+    --danger: 200 35 35;
+    --warn: 161 88 6;
+    --info: 13 128 120;
+    --shadow: 15 15 18;
+    /* Sidebar stays dark in both themes */
+    --side: 13 13 16;
+    --side-line: 36 36 42;
+    --side-ink: 240 240 244;
+    --side-muted: 150 150 162;
     color-scheme: light;
   }
   .dark {
-    --canvas: 15 16 14;
-    --surface: 24 25 22;
-    --subtle: 30 31 28;
-    --line: 46 48 43;
-    --ink: 236 235 228;
-    --muted: 162 160 150;
-    --faint: 112 110 102;
-    --accent: 86 190 152;
-    --accent-dark: 120 210 176;
-    --accent-soft: 26 50 42;
-    --accent-fg: 8 22 17;
-    --danger: 240 128 106;
-    --warn: 232 182 84;
-    --info: 134 168 232;
+    --canvas: 10 10 12;
+    --surface: 18 18 21;
+    --subtle: 25 25 29;
+    --line: 38 38 44;
+    --ink: 240 240 244;
+    --muted: 160 160 172;
+    --faint: 108 108 120;
+    --accent: 77 136 255;
+    --accent-dark: 150 186 255;
+    --accent-soft: 22 34 66;
+    --accent-fg: 255 255 255;
+    --success: 74 200 120;
+    --danger: 248 113 113;
+    --warn: 245 180 60;
+    --info: 45 200 185;
     --shadow: 0 0 0;
+    --side: 13 13 16;
+    --side-line: 34 34 40;
+    --side-ink: 240 240 244;
+    --side-muted: 140 140 152;
     color-scheme: dark;
   }
 
   html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-  body { @apply bg-canvas text-ink text-[15px] leading-relaxed; }
-  h1, h2, h3 { @apply tracking-tight; }
+  body { @apply bg-canvas text-ink text-sm leading-normal; font-feature-settings: 'ss01', 'cv11'; }
+  h1, h2, h3 { @apply tracking-[-0.015em]; }
   ::selection { background: rgb(var(--accent) / .22); }
-  :focus-visible { outline: 2px solid rgb(var(--accent) / .55); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
   input[type='checkbox'] { accent-color: rgb(var(--accent)); width: 16px; height: 16px; }
   input[type='date'], input[type='datetime-local'] { color-scheme: inherit; }
 
@@ -54,10 +66,12 @@
 }
 
 @layer utilities {
-  /* Soft dotted backdrop used behind hero areas */
+  /* Faint grid backdrop used behind hero areas */
   .bg-dots {
-    background-image: radial-gradient(rgb(var(--ink) / .09) 1px, transparent 1px);
-    background-size: 18px 18px;
+    background-image:
+      linear-gradient(rgb(var(--ink) / .05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--ink) / .05) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
   .scrollbar-none { scrollbar-width: none; }
   .scrollbar-none::-webkit-scrollbar { display: none; }

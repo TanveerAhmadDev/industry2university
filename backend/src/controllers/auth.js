@@ -59,7 +59,7 @@ module.exports = wrapAll({
     respond(res, user);
   },
 
-  // Student enrolls under a university; admin must verify before they can apply
+  // Student enrolls under a university and can take part straight away
   async registerStudent(req, res) {
     checkCredentials(req.body);
     requireFields(req.body, ['university_id']);

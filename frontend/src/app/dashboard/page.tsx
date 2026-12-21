@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CheckCircle2, Clock, FolderOpen, Heart, LayoutGrid, List, Plus, Rocket, Search, ShieldCheck, UserCheck, X,
+  CheckCircle2, Clock, FolderOpen, Heart, LayoutGrid, List, Plus, Rocket, Search, Users, X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -40,22 +40,22 @@ function Toolbar({ q, setQ, view, setView, filter }: {
   }, []);
 
   return (
-    <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
-        <div className="relative md:w-80">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
-          <Input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, company or skill" className="pl-9 pr-14" aria-label="Search problems" />
+    <div className="mb-4 flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-1 flex-col gap-2.5 md:flex-row md:items-center">
+        <div className="relative md:w-72">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint" />
+          <Input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, company or skill" className="h-8 pl-8 pr-12" aria-label="Search problems" />
           <span className="absolute right-2.5 top-1/2 -translate-y-1/2">
-            {q ? <button onClick={() => setQ('')} aria-label="Clear search" className="rounded p-1 text-faint hover:text-ink"><X className="h-3.5 w-3.5" /></button> : <span className="hidden md:inline"><Kbd>/</Kbd></span>}
+            {q ? <button type="button" onClick={() => setQ('')} aria-label="Clear search" className="rounded p-1 text-faint hover:text-ink"><X className="h-3.5 w-3.5" /></button> : <span className="hidden md:inline"><Kbd>/</Kbd></span>}
           </span>
         </div>
         {filter}
       </div>
-      <div className="hidden rounded-lg bg-ink/[0.05] p-1 md:inline-flex" role="radiogroup" aria-label="Layout">
+      <div className="hidden rounded-lg border border-line bg-subtle p-0.5 md:inline-flex" role="radiogroup" aria-label="Layout">
         {([['list', List], ['grid', LayoutGrid]] as const).map(([k, I]) => (
-          <button key={k} role="radio" aria-checked={view === k} onClick={() => setView(k)} title={`${k} view`}
-            className={cn('grid h-8 w-9 place-items-center rounded-md transition-all', view === k ? 'bg-surface text-ink shadow-card' : 'text-faint hover:text-ink')}>
-            <I className="h-4 w-4" />
+          <button key={k} type="button" role="radio" aria-checked={view === k} onClick={() => setView(k)} title={`${k} view`} aria-label={`${k} view`}
+            className={cn('grid h-7 w-8 place-items-center rounded-md transition-colors', view === k ? 'bg-surface text-ink shadow-[0_0_0_1px_rgb(var(--line))]' : 'text-faint hover:text-ink')}>
+            <I className="h-3.5 w-3.5" />
           </button>
         ))}
       </div>
@@ -100,10 +100,10 @@ function IndustryHome() {
         action={<Link href="/dashboard/projects/new"><Button icon={Plus}>Post a problem</Button></Link>}
       />
       {p.length > 0 && (
-        <div className="mb-8 grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="mb-6 grid grid-cols-3 gap-3">
           <StatCard label="Accepting applications" value={stats.open} icon={FolderOpen} />
           <StatCard label="In delivery" value={stats.active} icon={Rocket} tone="info" />
-          <StatCard label="Completed" value={stats.done} icon={CheckCircle2} tone="neutral" />
+          <StatCard label="Completed" value={stats.done} icon={CheckCircle2} tone="success" />
         </div>
       )}
       {p.length > 0 && (
@@ -137,36 +137,29 @@ function IndustryHome() {
 }
 
 /* ---------------- Student & university admin ---------------- */
-type FeedFilter = 'all' | 'match' | 'closing' | 'interested';
+type FeedFilter = 'all' | 'closing' | 'interested';
 
 function FeedHome({ admin }: { admin: boolean }) {
-  const { user, refresh } = useAuth();
+  const { user } = useAuth();
   const { data, loading, error, reload } = useAsync(() => api.get<Project[]>('/projects'), []);
   const students = useAsync(() => (admin ? api.get<ManagedStudent[]>('/students') : Promise.resolve([] as ManagedStudent[])), [admin]);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<FeedFilter>('all');
   const [view, setView] = useView();
 
-  useEffect(() => { refresh(); /* pick up verification changes */ }, [refresh]);
-
   const p = data || [];
-  const mySkills = (user?.skills || []).map((s) => s.toLowerCase());
   const closingSoon = (x: Project) => { const d = daysUntil(x.interest_deadline); return d !== null && d >= 0 && d <= 7; };
-  const skillMatch = (x: Project) => x.skills_required.some((s) => mySkills.includes(s.toLowerCase()));
 
   const filtered = useMemo(() => p.filter((x) => matches(x, q) && (
     filter === 'all' || (filter === 'closing' && closingSoon(x)) ||
-    (filter === 'interested' && x.interest_shown) || (filter === 'match' && skillMatch(x)))),
+    (filter === 'interested' && x.interest_shown))),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [p, q, filter, mySkills.join()]);
+  [p, q, filter]);
 
-  const unverified = (students.data || []).filter((s) => !s.is_verified).length;
-  const verified = (students.data || []).length - unverified;
   const interested = p.filter((x) => x.interest_shown).length;
 
   const filterOptions: { key: FeedFilter; label: string; count?: number }[] = [
     { key: 'all', label: 'All', count: p.length },
-    ...(!admin && mySkills.length ? [{ key: 'match' as const, label: 'Matches my skills', count: p.filter(skillMatch).length }] : []),
     { key: 'closing', label: 'Closing this week', count: p.filter(closingSoon).length },
     ...(!admin ? [{ key: 'interested' as const, label: 'Interest sent', count: interested }] : []),
   ];
@@ -181,12 +174,12 @@ function FeedHome({ admin }: { admin: boolean }) {
           : 'Real problems posted by companies. Send a note of interest and your university admin takes it from there.'}
       />
 
-      <div className="mb-6 grid grid-cols-3 gap-2.5 sm:gap-3">
+      <div className="mb-6 grid grid-cols-3 gap-3">
         <StatCard label="Open problems" value={p.length} icon={FolderOpen} />
         {admin ? (
           <>
-            <StatCard label="Verified students" value={verified} icon={ShieldCheck} tone="info" />
-            <StatCard label="Awaiting verification" value={unverified} icon={UserCheck} tone={unverified ? 'warn' : 'neutral'} />
+            <StatCard label="Students" value={(students.data || []).length} icon={Users} tone="info" />
+            <StatCard label="Closing this week" value={p.filter(closingSoon).length} icon={Clock} tone="warn" />
           </>
         ) : (
           <>
@@ -195,21 +188,6 @@ function FeedHome({ admin }: { admin: boolean }) {
           </>
         )}
       </div>
-
-      {!admin && user && !user.isVerified && (
-        <div className="mb-6">
-          <Callout tone="warn" title="Waiting for your university to verify you">
-            You can browse problems now. Showing interest unlocks once your university admin verifies your account.
-          </Callout>
-        </div>
-      )}
-      {admin && unverified > 0 && (
-        <div className="mb-6">
-          <Callout tone="accent" title={`${unverified} student${unverified > 1 ? 's' : ''} waiting for verification`}>
-            Students can’t show interest until you verify them. <Link href="/dashboard/students" className="font-medium text-ink underline underline-offset-4">Review students</Link>
-          </Callout>
-        </div>
-      )}
 
       <Toolbar q={q} setQ={setQ} view={view} setView={setView}
         filter={<Segmented value={filter} onChange={setFilter} options={filterOptions} />} />

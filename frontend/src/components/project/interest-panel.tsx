@@ -2,7 +2,6 @@
 import { FormEvent, useState } from 'react';
 import { Heart, Send } from 'lucide-react';
 import { api } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
 import { useAsync } from '@/lib/hooks';
 import type { MyInterest, Project } from '@/lib/types';
 import { fmtDate, isPast } from '@/lib/utils';
@@ -10,7 +9,6 @@ import { useToast } from '../toast';
 import { Button, Callout, Chip, INTEREST_CHIP, Panel, Skeleton, Textarea } from '../ui';
 
 export function InterestPanel({ project }: { project: Project }) {
-  const { user } = useAuth();
   const toast = useToast();
   const mine = useAsync(() => api.get<MyInterest[]>('/interests/mine'), []);
   const [message, setMessage] = useState('');
@@ -41,15 +39,12 @@ export function InterestPanel({ project }: { project: Project }) {
         </p>
         {existing.message && <p className="mt-3 rounded-lg bg-ink/[0.04] px-3 py-2 text-sm">“{existing.message}”</p>}
         {existing.status === 'shortlisted' && (
-          <p className="mt-3 text-sm text-accent-dark">You’re on your university’s shortlist for this problem.</p>
+          <p className="mt-3 text-[13px] text-success">You’re on your university’s shortlist for this problem.</p>
         )}
       </Panel>
     );
   }
 
-  if (!user?.isVerified) {
-    return <Callout tone="warn" title="Verification needed">Your university admin has to verify your account before you can show interest.</Callout>;
-  }
   if (closed) return <Callout title="Interest has closed">Students could show interest until {fmtDate(project.interest_deadline)}.</Callout>;
 
   return (

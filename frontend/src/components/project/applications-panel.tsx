@@ -34,7 +34,7 @@ function ApplicationCard({ app, project, onDone }: { app: Application; project: 
   }
 
   return (
-    <li className={`rounded-xl border p-5 transition-colors ${app.status === 'awarded' ? 'border-accent/40 bg-accent-soft/40' : 'border-line'}`}>
+    <li className={`rounded-lg border p-4 transition-colors ${app.status === 'awarded' ? 'border-success/40 bg-success/[0.05]' : 'border-line'}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <Avatar name={app.university_name || 'University'} className="rounded-xl" />

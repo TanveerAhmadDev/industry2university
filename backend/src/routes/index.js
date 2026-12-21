@@ -23,7 +23,6 @@ r.get('/auth/me', auth.me);
 
 // University admin: manage own students
 r.get('/students', authorize('uni_admin'), students.list);
-r.patch('/students/:id/verify', authorize('uni_admin'), students.verify);
 
 // Projects
 r.post('/projects', authorize('industry'), projects.create);

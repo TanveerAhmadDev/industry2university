@@ -98,7 +98,7 @@ export default function RegisterPage() {
       subtitle="Choose how you’ll use ITU."
     >
       <p className="mb-2 text-[13px] font-medium">I am a…</p>
-      <div role="radiogroup" className="mb-7 grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label="Account type" className="mb-6 grid grid-cols-3 gap-2">
         {ROLES.map((r) => (
           <button
             key={r.id}
@@ -107,22 +107,22 @@ export default function RegisterPage() {
             aria-checked={role === r.id}
             onClick={() => setRole(r.id)}
             className={cn(
-              "relative rounded-xl border px-3 py-3 text-left transition-all",
+              "relative rounded-lg border px-3 py-2.5 text-left transition-colors",
               role === r.id
-                ? "border-accent bg-accent-soft/60 shadow-glow"
-                : "border-line bg-surface shadow-card hover:border-faint",
+                ? "border-accent bg-accent/[0.06] ring-1 ring-inset ring-accent"
+                : "border-line bg-surface hover:border-faint",
             )}
           >
             {role === r.id && (
-              <CheckCircle2 className="absolute right-2 top-2 h-4 w-4 text-accent" />
+              <CheckCircle2 className="absolute right-2 top-2 h-3.5 w-3.5 text-accent" />
             )}
             <r.icon
               className={cn(
-                "mb-2 h-5 w-5",
+                "mb-1.5 h-4 w-4",
                 role === r.id ? "text-accent" : "text-faint",
               )}
             />
-            <span className="block text-sm font-medium">{r.label}</span>
+            <span className="block text-[13px] font-medium">{r.label}</span>
             <span className="block text-xs text-muted">{r.hint}</span>
           </button>
         ))}
@@ -219,12 +219,6 @@ export default function RegisterPage() {
           />
         </Field>
 
-        {role === "student" && (
-          <Callout>
-            Your university admin verifies new students before they can show
-            interest in a problem.
-          </Callout>
-        )}
         <Button type="submit" size="lg" loading={busy} className="w-full">
           Create account
         </Button>
@@ -233,7 +227,7 @@ export default function RegisterPage() {
         Already registered?{" "}
         <Link
           href="/login"
-          className="font-medium text-ink underline underline-offset-4"
+          className="font-medium text-accent hover:underline underline-offset-4"
         >
           Sign in
         </Link>

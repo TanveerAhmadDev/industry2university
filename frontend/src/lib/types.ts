@@ -7,7 +7,6 @@ export interface User {
   role: Role;
   universityId: number | null;
   studentId: number | null;
-  isVerified: boolean;
   universityName?: string | null;
   department?: string | null;
   skills?: string[];
@@ -93,5 +92,5 @@ export interface Assignment {
 
 export interface ManagedStudent {
   id: number; name: string; email: string; department: string | null;
-  skills: string[]; is_verified: boolean;
+  skills: string[];
 }

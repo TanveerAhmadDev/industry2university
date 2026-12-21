@@ -1,49 +1,42 @@
 import { ReactNode } from 'react';
-import { Building2, GraduationCap, Users } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Brand } from './brand';
 import { LIFECYCLE } from '@/lib/utils';
 
 export function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-      <div className="flex flex-col px-6 py-8 sm:px-12">
+    <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_440px] xl:grid-cols-[minmax(0,1fr)_520px]">
+      <div className="flex flex-col px-5 py-6 sm:px-10">
         <Brand />
-        <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-12 animate-fade-up">
-          <h1 className="text-[1.75rem] font-semibold">{title}</h1>
-          <p className="mb-8 mt-1.5 text-sm text-muted">{subtitle}</p>
+        <main className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-12 animate-fade-up">
+          <h1 className="text-xl font-semibold">{title}</h1>
+          <p className="mb-6 mt-1 text-[13px] text-muted">{subtitle}</p>
           {children}
-        </div>
-        <p className="text-xs text-faint">Industry · University · Students — one shared workspace.</p>
+        </main>
+        <p className="text-xs text-faint">Industry · University · Students, one shared workspace.</p>
       </div>
 
-      <aside className="relative hidden overflow-hidden bg-accent lg:flex lg:flex-col lg:justify-center lg:px-14 lg:py-16">
-        {/* decorative backdrop */}
-        <div className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
-        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-black/10 blur-3xl" />
+      <aside className="relative hidden overflow-hidden border-l border-side-line bg-side text-side-ink lg:flex lg:flex-col lg:justify-center lg:px-12">
+        <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:linear-gradient(rgb(255_255_255/.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/.04)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+        <div className="relative max-w-sm">
+          <p className="text-xs font-medium text-side-muted">How a project moves</p>
+          <h2 className="mt-2 text-2xl font-semibold leading-tight tracking-tight">Real company problems, solved by university teams.</h2>
 
-        <div className="relative max-w-md text-accent-fg">
-          <p className="text-xs font-medium uppercase tracking-[0.16em] opacity-70">How a project moves</p>
-          <h2 className="mt-3 text-3xl font-semibold leading-tight">Real company problems, solved by university teams.</h2>
-
-          <ol className="mt-10 space-y-1">
+          <ol className="mt-8 rounded-xl border border-side-line bg-white/[0.02]">
             {LIFECYCLE.map((s, i) => (
-              <li key={s.status} className="flex items-start gap-4 rounded-xl px-3 py-2.5 transition-colors hover:bg-white/10">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/15 text-xs font-semibold ring-1 ring-white/25">{i + 1}</span>
-                <div>
-                  <p className="text-sm font-medium">{s.label}</p>
-                  <p className="text-sm opacity-75">{s.hint}</p>
+              <li key={s.status} className="flex items-start gap-3 border-b border-side-line px-4 py-3 last:border-0">
+                <span className={i === LIFECYCLE.length - 1
+                  ? 'mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-success text-white'
+                  : 'mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full border border-side-line text-[10px] font-semibold text-side-muted'}>
+                  {i === LIFECYCLE.length - 1 ? <Check className="h-3 w-3" strokeWidth={3} /> : i + 1}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium">{s.label}</p>
+                  <p className="text-xs text-side-muted">{s.hint}</p>
                 </div>
               </li>
             ))}
           </ol>
-
-          <div className="mt-10 flex gap-6 border-t border-white/20 pt-6 text-sm">
-            {[[Building2, 'Companies'], [GraduationCap, 'Universities'], [Users, 'Students']].map(([I, l]) => {
-              const Icon = I as typeof Users;
-              return <span key={l as string} className="inline-flex items-center gap-2 opacity-85"><Icon className="h-4 w-4" />{l as string}</span>;
-            })}
-          </div>
         </div>
       </aside>
     </div>

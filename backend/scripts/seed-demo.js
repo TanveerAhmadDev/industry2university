@@ -45,13 +45,7 @@ const days = (n) => new Date(Date.now() + n * 86400000).toISOString();
     const r = await post('/auth/register/student', { name, email: `s${i}_${tag}@demo.com`, password: PASS, university_id: uni, department: dept, skills });
     students.push({ name, uni, token: r.token });
   }
-  const verifyAll = async (adminToken, skip = '') => {
-    const list = await get('/students', adminToken);
-    for (const s of list.filter((x) => x.name !== skip)) await patch(`/students/${s.id}/verify`, { is_verified: true }, adminToken);
-    return list;
-  };
-  const uetStudents = await verifyAll(uetAdmin.token, 'Bilal Ahmed'); // leave one student waiting for verification
-  await verifyAll(nustAdmin.token);
+  const uetStudents = await get('/students', uetAdmin.token);
   const sid = (name) => uetStudents.find((s) => s.name === name).id;
 
   const mk = (token, b) => post('/projects', b, token);

@@ -50,10 +50,10 @@ export function DiscussionPanel({ project }: { project: Project }) {
   }
 
   return (
-    <section className="rounded-xl border border-line bg-surface shadow-card animate-fade-up">
+    <section className="rounded-xl border border-line bg-surface animate-fade-up">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent-soft text-accent-dark"><MessageSquare className="h-4 w-4" /></span>
+        <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <MessageSquare className="h-4 w-4 text-muted" />
           Collaboration
         </h2>
         <Segmented value={tab} onChange={setTab} options={[
@@ -62,7 +62,7 @@ export function DiscussionPanel({ project }: { project: Project }) {
         ]} />
       </header>
 
-      <div className="px-5 py-4">
+      <div className="p-4">
         {tab === 'discussion' ? (
           <div className="space-y-4">
             {comments.loading ? <Skeleton className="h-16 w-full" /> : !comments.data?.length ? (
@@ -82,7 +82,7 @@ export function DiscussionPanel({ project }: { project: Project }) {
                           <span className="font-medium text-ink">{mine ? 'You' : c.name}</span> · {ROLE_LABEL[c.role]}
                           <span title={fmtDateTime(c.created_at)}> · {timeAgo(c.created_at)}</span>
                         </p>
-                        <p className={cn('mt-1 inline-block whitespace-pre-line rounded-2xl px-3.5 py-2 text-left text-sm',
+                        <p className={cn('mt-1 inline-block whitespace-pre-line rounded-xl px-3 py-1.5 text-left text-[13px]',
                           mine ? 'rounded-tr-md bg-accent text-accent-fg' : 'rounded-tl-md bg-ink/[0.05]')}>{c.body}</p>
                       </div>
                     </li>
@@ -115,7 +115,7 @@ export function DiscussionPanel({ project }: { project: Project }) {
                       className="group flex items-center gap-3 rounded-xl border border-line px-3 py-2.5 transition-colors hover:border-accent/30 hover:bg-subtle">
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-info/10 text-info"><FileText className="h-4 w-4" /></span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium group-hover:text-accent-dark">{f.file_name}</span>
+                        <span className="block truncate text-sm font-medium group-hover:text-accent">{f.file_name}</span>
                         <span className="block truncate text-xs text-muted">{f.uploaded_by_name} · {timeAgo(f.created_at)}</span>
                       </span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0 text-faint" />

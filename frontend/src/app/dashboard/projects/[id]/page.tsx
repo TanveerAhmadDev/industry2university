@@ -21,11 +21,11 @@ import { DiscussionPanel } from '@/components/project/discussion-panel';
 
 function Fact({ icon: I, label, value, sub, warn }: { icon: typeof Coins; label: string; value: string; sub?: string | null; warn?: boolean }) {
   return (
-    <div className="flex items-start gap-3 py-3">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink/[0.05] text-muted"><I className="h-4 w-4" /></span>
+    <div className="flex items-start gap-2.5 py-2.5">
+      <I className="mt-0.5 h-3.5 w-3.5 shrink-0 text-faint" />
       <div className="min-w-0">
         <p className="text-xs text-muted">{label}</p>
-        <p className="text-sm font-medium tabular-nums">{value}</p>
+        <p className="text-[13px] font-medium tabular-nums">{value}</p>
         {sub && <p className={cn('text-xs', warn ? 'font-medium text-warn' : 'text-faint')}>{sub}</p>}
       </div>
     </div>
@@ -67,7 +67,7 @@ export default function ProjectPage() {
     return (
       <div className="space-y-5">
         <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-44 w-full rounded-2xl" />
+        <Skeleton className="h-36 w-full rounded-xl" />
         <div className="grid gap-6 lg:grid-cols-[1fr_300px]"><Skeleton className="h-64" /><Skeleton className="h-64" /></div>
       </div>
     );
@@ -85,35 +85,29 @@ export default function ProjectPage() {
 
   return (
     <>
-      <Link href={backHref} className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-        <ArrowLeft className="h-4 w-4" /> {backLabel}
+      <Link href={backHref} className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink">
+        <ArrowLeft className="h-3.5 w-3.5" /> {backLabel}
       </Link>
 
-      {/* Hero */}
-      <Card className="relative mb-8 overflow-hidden animate-fade-up">
-        <div className="bg-dots pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
-        <div className="relative px-6 pb-6 pt-6 sm:px-8 sm:pt-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <Avatar name={org} size="lg" className="rounded-2xl" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{org}</p>
-                <p className="text-xs text-muted">Posted {timeAgo(p.created_at)}</p>
-              </div>
-            </div>
-            <StatusBadge status={p.status} />
-          </div>
-          <h1 className="mt-5 max-w-3xl text-2xl font-semibold leading-tight sm:text-[2rem]">{p.title}</h1>
-          {p.skills_required.length > 0 && <div className="mt-4"><Skills items={p.skills_required} max={12} /></div>}
-          <div className="mt-7"><Lifecycle status={p.status} /></div>
+      <header className="mb-6 border-b border-line pb-5 animate-fade-up">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="flex items-center gap-2 text-[13px]">
+            <Avatar name={org} size="xs" className="rounded-md" />
+            <span className="font-medium">{org}</span>
+          </span>
+          <span className="text-xs text-faint">Posted {timeAgo(p.created_at)}</span>
+          <span className="ml-auto"><StatusBadge status={p.status} /></span>
         </div>
-      </Card>
+        <h1 className="mt-3 max-w-3xl text-2xl font-semibold leading-tight">{p.title}</h1>
+        {p.skills_required.length > 0 && <div className="mt-3"><Skills items={p.skills_required} max={12} /></div>}
+        <div className="mt-5 rounded-xl border border-line bg-surface px-4 py-3"><Lifecycle status={p.status} /></div>
+      </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0 space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0 space-y-5">
           <section className="animate-fade-up">
-            <h2 className="mb-2 flex items-center gap-2 text-[15px] font-semibold"><FileText className="h-4 w-4 text-faint" />The problem</h2>
-            <p className="max-w-2xl whitespace-pre-line text-[15px] leading-7 text-ink/90">{p.description}</p>
+            <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><FileText className="h-4 w-4 text-muted" />The problem</h2>
+            <p dir="auto" className="max-w-2xl whitespace-pre-line text-sm leading-6 text-ink/90">{p.description}</p>
           </section>
 
           {user.role === 'student' && rel === 'viewer' && p.status === 'open' && <InterestPanel project={p} />}
@@ -125,19 +119,19 @@ export default function ProjectPage() {
           {participant && <DiscussionPanel project={p} />}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
+        <aside className="space-y-3 lg:sticky lg:top-16 lg:self-start">
           {showProgress && (
-            <Card className="flex items-center gap-5 p-5 animate-fade-up">
-              <ProgressRing pct={p.progress_percent} size={84} stroke={7} />
+            <Card className="flex items-center gap-4 p-4 animate-fade-up">
+              <ProgressRing pct={p.progress_percent} size={64} stroke={6} />
               <div>
                 <p className="text-sm font-semibold">Progress</p>
-                <p className="mt-0.5 text-[13px] text-muted">
+                <p className="mt-0.5 text-xs text-muted">
                   {p.total_milestones ? `${p.completed_milestones} of ${p.total_milestones} milestones done` : 'No milestones yet'}
                 </p>
               </div>
             </Card>
           )}
-          <Card className="divide-y divide-line px-5 py-1 animate-fade-up">
+          <Card className="divide-y divide-line px-4 py-0.5 animate-fade-up">
             <Fact icon={Coins} label="Budget" value={p.budget ? money(p.budget) : 'Not specified'} />
             <Fact icon={CalendarDays} label="Project due" value={fmtDate(p.deadline)} />
             <Fact icon={Hourglass} label="Student interest closes" value={fmtDate(p.interest_deadline)}

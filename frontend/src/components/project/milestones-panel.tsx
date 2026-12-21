@@ -20,7 +20,7 @@ function StatusSwitch({ value, onChange, disabled }: { value: MilestoneStatus; o
       {OPTIONS.map((o) => (
         <button key={o.v} type="button" disabled={disabled} onClick={() => value !== o.v && onChange(o.v)} aria-pressed={value === o.v}
           className={cn('rounded-md px-2.5 py-1 text-xs font-medium transition-all disabled:opacity-60',
-            value === o.v ? (o.v === 'completed' ? 'bg-accent text-accent-fg shadow-card' : o.v === 'in_progress' ? 'bg-info text-white shadow-card dark:text-black' : 'bg-surface text-ink shadow-card') : 'text-muted hover:text-ink')}>
+            value === o.v ? (o.v === 'completed' ? 'bg-success text-white dark:text-black' : o.v === 'in_progress' ? 'bg-info text-white dark:text-black' : 'bg-surface text-ink shadow-[0_0_0_1px_rgb(var(--line))]') : 'text-muted hover:text-ink')}>
           {o.label}
         </button>
       ))}

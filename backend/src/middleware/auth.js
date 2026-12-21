@@ -6,7 +6,7 @@ const { asyncHandler } = require('../utils/wrap');
 const USER_SQL = `
   SELECT u.id, u.name, u.email, u.role,
          un.id AS admin_university_id,
-         s.id AS student_id, s.university_id AS student_university_id, s.is_verified,
+         s.id AS student_id, s.university_id AS student_university_id,
          s.department, s.skills,
          COALESCE(un.name, su.name) AS university_name
   FROM users u
@@ -38,7 +38,6 @@ const authenticate = asyncHandler(async (req, res, next) => {
     role: u.role,
     universityId: u.admin_university_id || u.student_university_id || null,
     studentId: u.student_id || null,
-    isVerified: u.is_verified === true,
     universityName: u.university_name || null,
     department: u.department || null,
     skills: u.skills || [],

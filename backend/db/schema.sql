@@ -59,7 +59,6 @@ CREATE TABLE students (
   university_id  BIGINT NOT NULL REFERENCES universities(id),
   department     VARCHAR(120),
   skills         TEXT[] NOT NULL DEFAULT '{}',
-  is_verified    BOOLEAN NOT NULL DEFAULT FALSE,  -- verified by university admin
   UNIQUE (id, university_id)                      -- used by composite FK below
 );
 CREATE INDEX idx_students_university ON students(university_id);
