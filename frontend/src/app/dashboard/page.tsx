@@ -2,13 +2,13 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CheckCircle2, Clock, FolderOpen, Heart, LayoutGrid, List, Plus, Rocket, Search, Users, X,
+  CheckCircle2, FolderOpen, Heart, LayoutGrid, List, Plus, Rocket, Search, Users, X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useAsync } from '@/lib/hooks';
 import type { ManagedStudent, Project, ProjectStatus } from '@/lib/types';
-import { cn, daysUntil, greeting } from '@/lib/utils';
+import { cn, greeting } from '@/lib/utils';
 import {
   Button, Callout, EmptyState, ErrorState, Input, Kbd, ListSkeleton, PageHeader, Segmented, StatCard,
 } from '@/components/ui';
@@ -137,7 +137,7 @@ function IndustryHome() {
 }
 
 /* ---------------- Student & university admin ---------------- */
-type FeedFilter = 'all' | 'closing' | 'interested';
+type FeedFilter = 'all' | 'interested';
 
 function FeedHome({ admin }: { admin: boolean }) {
   const { user } = useAuth();
@@ -148,11 +148,9 @@ function FeedHome({ admin }: { admin: boolean }) {
   const [view, setView] = useView();
 
   const p = data || [];
-  const closingSoon = (x: Project) => { const d = daysUntil(x.interest_deadline); return d !== null && d >= 0 && d <= 7; };
 
   const filtered = useMemo(() => p.filter((x) => matches(x, q) && (
-    filter === 'all' || (filter === 'closing' && closingSoon(x)) ||
-    (filter === 'interested' && x.interest_shown))),
+    filter === 'all' || x.interest_shown)),
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [p, q, filter]);
 
@@ -160,8 +158,7 @@ function FeedHome({ admin }: { admin: boolean }) {
 
   const filterOptions: { key: FeedFilter; label: string; count?: number }[] = [
     { key: 'all', label: 'All', count: p.length },
-    { key: 'closing', label: 'Closing this week', count: p.filter(closingSoon).length },
-    ...(!admin ? [{ key: 'interested' as const, label: 'Interest sent', count: interested }] : []),
+    { key: 'interested', label: 'Interest sent', count: interested },
   ];
 
   return (
@@ -174,28 +171,19 @@ function FeedHome({ admin }: { admin: boolean }) {
           : 'Real problems posted by companies. Send a note of interest and your university admin takes it from there.'}
       />
 
-      <div className="mb-6 grid grid-cols-3 gap-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:max-w-md">
         <StatCard label="Open problems" value={p.length} icon={FolderOpen} />
-        {admin ? (
-          <>
-            <StatCard label="Students" value={(students.data || []).length} icon={Users} tone="info" />
-            <StatCard label="Closing this week" value={p.filter(closingSoon).length} icon={Clock} tone="warn" />
-          </>
-        ) : (
-          <>
-            <StatCard label="Interest sent" value={interested} icon={Heart} tone="info" />
-            <StatCard label="Closing this week" value={p.filter(closingSoon).length} icon={Clock} tone="warn" />
-          </>
-        )}
+        {admin
+          ? <StatCard label="Students" value={(students.data || []).length} icon={Users} tone="info" />
+          : <StatCard label="Interest sent" value={interested} icon={Heart} tone="info" />}
       </div>
 
       <Toolbar q={q} setQ={setQ} view={view} setView={setView}
-        filter={<Segmented value={filter} onChange={setFilter} options={filterOptions} />} />
+        filter={admin ? undefined : <Segmented value={filter} onChange={setFilter} options={filterOptions} />} />
 
       {loading ? <ListSkeleton /> : error ? <ErrorState message={error} retry={reload} /> : (
         <ProjectTable
           projects={filtered}
-          dateMode="apply"
           view={view}
           empty={
             <EmptyState icon={Search} title={q || filter !== 'all' ? 'Nothing matches' : 'No open problems right now'}

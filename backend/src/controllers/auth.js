@@ -4,6 +4,7 @@ const { pool, withTransaction } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 const { requireFields } = require('../utils/validate');
 const { wrapAll } = require('../utils/wrap');
+const { notify, room } = require('../realtime');
 
 const signToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
@@ -73,6 +74,8 @@ module.exports = wrapAll({
       );
       return u;
     });
+    notify({ type: 'student', actorId: user.id, message: `${user.name} joined your university` },
+      [room.uniAdmin(Number(req.body.university_id))]);
     respond(res, user);
   },
 

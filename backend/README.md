@@ -9,6 +9,8 @@ cp .env.example .env        # fill DATABASE_URL and JWT_SECRET
 createdb industry_uni
 npm run db:init             # loads db/schema.sql
 npm run dev
+# existing database? add file attachments:
+# npm run db:migrate
 npm run seed:demo          # optional: demo companies, universities, students and a project in progress
 ```
 
@@ -20,6 +22,7 @@ src/
   utils/access.js         how a user relates to a project (owner / university / assignee / viewer)
   controllers/            auth, students, projects, interests, applications, milestones, collaboration
   routes/index.js         all routes, role guards
+  realtime.js             Socket.IO: who is told about which change
   app.js, server.js
 db/schema.sql
 ```
@@ -41,6 +44,16 @@ db/schema.sql
 | Review applications | GET /projects/:id/applications, PATCH /applications/:id/review `{action, comment}` | industry |
 | Award | POST /projects/:id/award `{application_id}` | industry |
 | Assign students | POST /projects/:id/assign `{student_ids}`, GET /projects/:id/assignments | uni_admin |
-| Milestones + progress | GET/POST /projects/:id/milestones, PATCH /milestones/:id | participants |
+| Milestones + progress | GET/POST /projects/:id/milestones, PATCH /milestones/:id | awarded uni_admin, assigned students |
 | Accept final work | PATCH /projects/:id/accept | industry |
-| Comments / files | GET/POST /projects/:id/comments, /files | participants |
+| Comments | GET/POST /projects/:id/comments | participants |
+| Files and links | GET/POST /projects/:id/files, POST /projects/:id/files/upload?name=&brief=1 (raw bytes, 4 MB) | participants; brief files: anyone who can see the problem |
+| Download | GET /files/:id/link, then the returned path (valid 5 minutes) | same as above |
+
+## Live updates
+Socket.IO runs on the same port when started with `npm start` / `npm run dev`. The client connects with
+`auth: { token }` and gets `change` events (`type`, `projectId`, `message`), then refetches over REST.
+Vercel functions can't hold these connections, so there the clients refetch every 15 seconds instead.
+
+## Deploying
+Always-on server with live updates: see [DEPLOY-AWS.md](DEPLOY-AWS.md).

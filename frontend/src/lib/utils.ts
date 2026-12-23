@@ -47,6 +47,9 @@ export const money = (v?: string | number | null) =>
     ? '—'
     : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(v));
 
+export const fileSize = (b: number) =>
+  b < 1024 ? `${b} B` : b < 1024 * 1024 ? `${Math.round(b / 1024)} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`;
+
 export function initials(name?: string | null) {
   if (!name) return '?';
   const parts = name.trim().split(/\s+/);
@@ -85,7 +88,7 @@ export const LIFECYCLE: { status: ProjectStatus; label: string; hint: string }[]
   { status: 'open', label: 'Open', hint: 'Students show interest, universities apply' },
   { status: 'awarded', label: 'Awarded', hint: 'Company picks one university' },
   { status: 'assigned', label: 'Team', hint: 'University assigns its students' },
-  { status: 'in_progress', label: 'Delivery', hint: 'Team works through milestones' },
+  { status: 'in_progress', label: 'Delivery', hint: 'Team works on the solution' },
   { status: 'completed', label: 'Accepted', hint: 'Company accepts the final work' },
 ];
 

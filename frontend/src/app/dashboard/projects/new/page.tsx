@@ -8,10 +8,9 @@ import { useAuth } from '@/lib/auth';
 import type { Project } from '@/lib/types';
 import { cn, fmtDate, money } from '@/lib/utils';
 import { useToast } from '@/components/toast';
+import { AttachmentPicker, Draft, sendDrafts } from '@/components/project/attachments';
 import { VoiceInput } from '@/components/voice-input';
 import { Button, Callout, Card, Field, Input, PageHeader, StatusBadge, Textarea } from '@/components/ui';
-
-const toIso = (v: string) => (v ? new Date(v).toISOString() : null);
 
 function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -33,7 +32,8 @@ export default function NewProjectPage() {
   const router = useRouter();
   const toast = useToast();
 
-  const [f, setF] = useState({ title: '', description: '', budget: '', deadline: '', interest: '', application: '' });
+  const [f, setF] = useState({ title: '', description: '', budget: '', deadline: '' });
+  const [attachments, setAttachments] = useState<Draft[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -43,17 +43,16 @@ export default function NewProjectPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError('');
-    if (f.interest && f.application && new Date(f.interest) > new Date(f.application)) {
-      setError('Student interest must close before university applications do.'); return;
-    }
     setBusy(true);
     try {
       const p = await api.post<Project>('/projects', {
         title: f.title, description: f.description,
         budget: f.budget ? Number(f.budget) : null, deadline: f.deadline || null,
-        interest_deadline: toIso(f.interest), application_deadline: toIso(f.application),
       });
+      const { failed, reason } = await sendDrafts(p.id, attachments, true);
       toast.success('Problem posted');
+      // The problem is live either way; anything that failed can be added again from its page
+      if (failed.length) toast.error(`Not attached: ${failed.map((d) => d.name).join(', ')}. ${reason}`);
       router.push(`/dashboard/projects/${p.id}`);
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not post the problem'); setBusy(false); }
   }
@@ -79,11 +78,8 @@ export default function NewProjectPage() {
           </div>
         </Section>
 
-        <Section n={2} title="Timeline for selection" hint="Deadlines stop projects sitting in limbo. Leave blank for no deadline.">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Student interest closes"><Input type="datetime-local" value={f.interest} onChange={set('interest')} /></Field>
-            <Field label="University applications close"><Input type="datetime-local" value={f.application} onChange={set('application')} /></Field>
-          </div>
+        <Section n={2} title="Files and links" hint="Optional. Specs, photos, data or a web page that explains the problem. Everyone who can see the problem can open them.">
+          <AttachmentPicker value={attachments} onChange={setAttachments} disabled={busy} />
         </Section>
 
         <div className="flex items-center gap-3 pt-1">
@@ -104,11 +100,11 @@ export default function NewProjectPage() {
             <h3 className={cn('mt-4 font-semibold leading-snug', !f.title && 'text-faint')}>{f.title || 'Your problem title'}</h3>
             <p dir="auto" className={cn('mt-1.5 line-clamp-4 text-[13px]', f.description ? 'text-muted' : 'text-faint')}>{f.description || 'A short description of the problem appears here.'}</p>
             <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs text-muted">
-              <span>{f.interest ? `Interest closes ${fmtDate(f.interest)}` : 'No interest deadline'}</span>
+              <span>{f.deadline ? `Due ${fmtDate(f.deadline)}` : 'No due date'}{attachments.length > 0 && ` · ${attachments.length} attached`}</span>
               {f.budget && <span className="font-medium text-ink">{money(f.budget)}</span>}
             </div>
           </Card>
-          <Callout tone="accent" title="Tip">A clear outcome and realistic deadlines get the strongest university shortlists.</Callout>
+          <Callout tone="accent" title="Tip">A clear outcome and a realistic due date get the strongest university shortlists.</Callout>
         </div>
       </aside>
       </div>

@@ -15,9 +15,8 @@ const USER_SQL = `
   LEFT JOIN universities su ON su.id = s.university_id
   WHERE u.id = $1`;
 
-const authenticate = asyncHandler(async (req, res, next) => {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+/** Shared by the REST middleware and the Socket.IO handshake. */
+async function userFromToken(token) {
   if (!token) throw new ApiError(401, 'Authentication required');
 
   let payload;
@@ -27,11 +26,14 @@ const authenticate = asyncHandler(async (req, res, next) => {
     throw new ApiError(401, 'Invalid or expired token');
   }
 
+  // Download links are signed with the same secret but are not logins
+  if (payload.purpose) throw new ApiError(401, 'Invalid or expired token');
+
   const { rows } = await pool.query(USER_SQL, [payload.id]);
   const u = rows[0];
   if (!u) throw new ApiError(401, 'User no longer exists');
 
-  req.user = {
+  return {
     id: u.id,
     name: u.name,
     email: u.email,
@@ -42,6 +44,11 @@ const authenticate = asyncHandler(async (req, res, next) => {
     department: u.department || null,
     skills: u.skills || [],
   };
+}
+
+const authenticate = asyncHandler(async (req, res, next) => {
+  const header = req.headers.authorization || '';
+  req.user = await userFromToken(header.startsWith('Bearer ') ? header.slice(7) : null);
   next();
 });
 
@@ -52,4 +59,4 @@ const authorize = (...roles) => (req, res, next) => {
   next();
 };
 
-module.exports = { authenticate, authorize };
+module.exports = { authenticate, authorize, userFromToken };

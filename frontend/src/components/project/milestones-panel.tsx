@@ -1,6 +1,6 @@
 'use client';
 import { FormEvent, useState } from 'react';
-import { Check, Flag, Plus, Trophy } from 'lucide-react';
+import { Check, Flag, Plus } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAsync } from '@/lib/hooks';
 import type { Milestone, MilestoneStatus, Progress, Project, Relation } from '@/lib/types';
@@ -44,15 +44,13 @@ export function MilestonesPanel({ project, relation, onChange }: { project: Proj
     () => api.get<{ progress: Progress; milestones: Milestone[] }>(`/projects/${project.id}/milestones`), [project.id]);
   const [title, setTitle] = useState('');
   const [due, setDue] = useState('');
-  const [busy, setBusy] = useState<number | 'add' | 'accept' | null>(null);
-  const [confirmAccept, setConfirmAccept] = useState(false);
+  const [busy, setBusy] = useState<number | 'add' | null>(null);
 
   const worker = ['university', 'assignee'].includes(relation);
   const editable = worker && ['assigned', 'in_progress'].includes(project.status);
   const milestones = data?.milestones || [];
   const total = data?.progress.total_milestones ?? 0;
   const done = data?.progress.completed_milestones ?? 0;
-  const canAccept = relation === 'owner' && project.status === 'in_progress' && total > 0 && done === total;
 
   async function add(e: FormEvent) {
     e.preventDefault();
@@ -76,18 +74,8 @@ export function MilestonesPanel({ project, relation, onChange }: { project: Proj
     finally { setBusy(null); }
   }
 
-  async function accept() {
-    setBusy('accept');
-    try {
-      await api.patch(`/projects/${project.id}/accept`);
-      toast.success('Project accepted and marked complete');
-      setConfirmAccept(false); onChange();
-    } catch (err) { toast.error(err instanceof Error ? err.message : 'Could not accept'); }
-    finally { setBusy(null); }
-  }
-
   return (
-    <Panel icon={Flag} title="Milestones" description="Progress is the share of milestones marked done. Everyone on the project sees the same bar.">
+    <Panel icon={Flag} title="Milestones" description="Progress is the share of milestones marked done. Your university and team see it; the company doesn’t.">
       {loading ? <Skeleton className="h-28 w-full" /> : error ? <ErrorState message={error} retry={reload} /> : (
         <div className="space-y-5">
           <ProgressTrack total={total} done={done} />
@@ -135,21 +123,6 @@ export function MilestonesPanel({ project, relation, onChange }: { project: Proj
             </form>
           )}
 
-          {canAccept && (
-            <Callout tone="accent" title="All milestones are done">
-              {!confirmAccept ? (
-                <div className="mt-2"><Button icon={Trophy} onClick={() => setConfirmAccept(true)}>Review and accept final work</Button></div>
-              ) : (
-                <div className="mt-2 space-y-3">
-                  <p>Accepting marks the project complete. Check the files and discussion first.</p>
-                  <div className="flex gap-2">
-                    <Button loading={busy === 'accept'} onClick={accept}>Accept and complete</Button>
-                    <Button variant="ghost" onClick={() => setConfirmAccept(false)}>Not yet</Button>
-                  </div>
-                </div>
-              )}
-            </Callout>
-          )}
           {project.status === 'completed' && <Callout tone="accent" title="Project completed">The company accepted the final work.</Callout>}
         </div>
       )}

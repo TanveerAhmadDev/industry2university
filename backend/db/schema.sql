@@ -189,6 +189,15 @@ CREATE TABLE project_files (
   milestone_id  BIGINT REFERENCES milestones(id) ON DELETE SET NULL,
   uploaded_by   BIGINT NOT NULL REFERENCES users(id),
   file_name     VARCHAR(255) NOT NULL,
-  file_url      TEXT NOT NULL,
+  file_url      TEXT,                             -- link; NULL for an uploaded file
+  size_bytes    INT,                              -- uploaded files only
+  is_brief      BOOLEAN NOT NULL DEFAULT FALSE,   -- attached to the problem itself, visible to everyone who can see it
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_files_project ON project_files(project_id, created_at);
+
+-- Uploaded bytes live apart so listing files never loads them
+CREATE TABLE project_file_data (
+  file_id  BIGINT PRIMARY KEY REFERENCES project_files(id) ON DELETE CASCADE,
+  data     BYTEA NOT NULL
 );

@@ -1,13 +1,14 @@
 'use client';
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { ExternalLink, FileText, Link2, MessageSquare, SendHorizontal } from 'lucide-react';
+import { Link2, MessageSquare, SendHorizontal } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useAsync } from '@/lib/hooks';
 import type { CommentItem, FileItem, Project } from '@/lib/types';
 import { cn, fmtDateTime, ROLE_LABEL, timeAgo } from '@/lib/utils';
 import { useToast } from '../toast';
-import { Avatar, Button, Input, Segmented, Skeleton, Textarea } from '../ui';
+import { AttachmentPicker, Draft, FileList, sendDrafts } from './attachments';
+import { Avatar, Button, Segmented, Skeleton, Textarea } from '../ui';
 
 export function DiscussionPanel({ project }: { project: Project }) {
   const { user } = useAuth();
@@ -16,9 +17,9 @@ export function DiscussionPanel({ project }: { project: Project }) {
   const comments = useAsync(() => api.get<CommentItem[]>(`/projects/${project.id}/comments`), [project.id]);
   const files = useAsync(() => api.get<FileItem[]>(`/projects/${project.id}/files`), [project.id]);
   const [body, setBody] = useState('');
-  const [fileName, setFileName] = useState('');
-  const [fileUrl, setFileUrl] = useState('');
+  const [drafts, setDrafts] = useState<Draft[]>([]);
   const [busy, setBusy] = useState(false);
+  const shared = (files.data || []).filter((f) => !f.is_brief); // brief attachments have their own section
   const locked = project.status === 'cancelled';
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -38,15 +39,13 @@ export function DiscussionPanel({ project }: { project: Project }) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); post(); }
   };
 
-  async function addFile(e: FormEvent) {
-    e.preventDefault();
+  async function share() {
     setBusy(true);
-    try {
-      await api.post(`/projects/${project.id}/files`, { file_name: fileName, file_url: fileUrl });
-      setFileName(''); setFileUrl(''); await files.reload();
-      toast.success('Link added');
-    } catch (err) { toast.error(err instanceof Error ? err.message : 'Could not add file'); }
-    finally { setBusy(false); }
+    const { failed, reason } = await sendDrafts(project.id, drafts, false);
+    setDrafts(failed);
+    if (failed.length) toast.error(reason); else toast.success('Shared with the project');
+    await files.reload();
+    setBusy(false);
   }
 
   return (
@@ -58,7 +57,7 @@ export function DiscussionPanel({ project }: { project: Project }) {
         </h2>
         <Segmented value={tab} onChange={setTab} options={[
           { key: 'discussion', label: 'Discussion', count: comments.data?.length },
-          { key: 'files', label: 'Files', count: files.data?.length },
+          { key: 'files', label: 'Files', count: files.data ? shared.length : undefined },
         ]} />
       </header>
 
@@ -102,34 +101,19 @@ export function DiscussionPanel({ project }: { project: Project }) {
           </div>
         ) : (
           <div className="space-y-4">
-            {files.loading ? <Skeleton className="h-16 w-full" /> : !files.data?.length ? (
+            {files.loading ? <Skeleton className="h-16 w-full" /> : !shared.length ? (
               <div className="py-6 text-center">
                 <Link2 className="mx-auto h-8 w-8 text-faint" />
-                <p className="mt-2 text-sm text-muted">No files yet. Add links to deliverables such as a repository, a report or a shared folder.</p>
+                <p className="mt-2 text-sm text-muted">No files yet. Share deliverables such as a report, a repository or a shared folder.</p>
               </div>
             ) : (
-              <ul className="grid gap-2 sm:grid-cols-2">
-                {files.data.map((f) => (
-                  <li key={f.id}>
-                    <a href={f.file_url} target="_blank" rel="noopener noreferrer"
-                      className="group flex items-center gap-3 rounded-xl border border-line px-3 py-2.5 transition-colors hover:border-accent/30 hover:bg-subtle">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-info/10 text-info"><FileText className="h-4 w-4" /></span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium group-hover:text-accent">{f.file_name}</span>
-                        <span className="block truncate text-xs text-muted">{f.uploaded_by_name} · {timeAgo(f.created_at)}</span>
-                      </span>
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-faint" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <FileList files={shared} />
             )}
             {!locked && (
-              <form onSubmit={addFile} className="grid gap-2 border-t border-line pt-4 sm:grid-cols-[1fr_1.4fr_auto]">
-                <Input required value={fileName} onChange={(e) => setFileName(e.target.value)} placeholder="Name, e.g. Final report" aria-label="File name" />
-                <Input required type="url" value={fileUrl} onChange={(e) => setFileUrl(e.target.value)} placeholder="https://…" aria-label="File link" />
-                <Button type="submit" variant="secondary" loading={busy} icon={Link2}>Add link</Button>
-              </form>
+              <div className="space-y-3 border-t border-line pt-4">
+                <AttachmentPicker value={drafts} onChange={setDrafts} disabled={busy} />
+                {drafts.length > 0 && <Button loading={busy} onClick={share}>Share {drafts.length === 1 ? 'it' : `all ${drafts.length}`}</Button>}
+              </div>
             )}
           </div>
         )}
