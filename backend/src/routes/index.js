@@ -7,6 +7,7 @@ const interests = require('../controllers/interests');
 const applications = require('../controllers/applications');
 const milestones = require('../controllers/milestones');
 const collab = require('../controllers/collaboration');
+const files = require('../controllers/files');
 
 const r = express.Router();
 
@@ -16,6 +17,7 @@ r.post('/auth/register/university', auth.registerUniversity);
 r.post('/auth/register/student', auth.registerStudent);
 r.post('/auth/login', auth.login);
 r.get('/universities', students.listUniversities);
+r.get('/files/:id/download', files.download);   // checks its own short-lived token
 
 // ---------- everything below needs a valid token ----------
 r.use(authenticate);
@@ -46,7 +48,7 @@ r.post('/projects/:id/award', authorize('industry'), applications.award);
 r.post('/projects/:id/assign', authorize('uni_admin'), applications.assign);
 r.get('/projects/:id/assignments', applications.listAssignments);
 
-// Milestones (progress bar)
+// Milestones: the university team's own plan, not shown to industry
 r.get('/projects/:id/milestones', milestones.list);
 r.post('/projects/:id/milestones', authorize('uni_admin', 'student'), milestones.create);
 r.patch('/milestones/:id', authorize('uni_admin', 'student'), milestones.update);
@@ -54,7 +56,9 @@ r.patch('/milestones/:id', authorize('uni_admin', 'student'), milestones.update)
 // Comments & files
 r.get('/projects/:id/comments', collab.listComments);
 r.post('/projects/:id/comments', collab.addComment);
-r.get('/projects/:id/files', collab.listFiles);
-r.post('/projects/:id/files', collab.addFile);
+r.get('/projects/:id/files', files.list);
+r.post('/projects/:id/files', files.addLink);
+r.post('/projects/:id/files/upload', express.raw({ type: () => true, limit: files.MAX_BYTES }), files.upload);
+r.get('/files/:id/link', files.downloadLink);
 
 module.exports = r;

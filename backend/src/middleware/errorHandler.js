@@ -5,6 +5,10 @@ const notFound = (req, res) =>
 const errorHandler = (err, req, res, next) => {
   if (err.status) return res.status(err.status).json({ message: err.message });
 
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ message: 'That is too large to send' });
+  }
+
   // PostgreSQL errors
   if (err.code === '23505') {
     return res.status(409).json({ message: 'This record already exists' });

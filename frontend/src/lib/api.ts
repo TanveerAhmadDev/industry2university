@@ -1,4 +1,4 @@
-const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 const TOKEN_KEY = 'tandem_token';
 
 export class ApiError extends Error {
@@ -17,15 +17,16 @@ export const setToken = (t: string | null) => {
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const token = getToken();
+  const file = body instanceof Blob;
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, {
+    res = await fetch(`${API_BASE}${path}`, {
       method,
       headers: {
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined ? { 'Content-Type': file ? 'application/octet-stream' : 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: file ? body : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError(0, 'Cannot reach the server. Check that the API is running.');
@@ -44,5 +45,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
+  upload: <T>(path: string, file: Blob) => request<T>('POST', path, file),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body ?? {}),
 };
+
+/** Short-lived address that downloads an uploaded file */
+export const fileLink = async (id: number) =>
+  API_BASE + (await api.get<{ path: string }>(`/files/${id}/link`)).path;

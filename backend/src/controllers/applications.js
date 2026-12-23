@@ -3,6 +3,7 @@ const ApiError = require('../utils/ApiError');
 const { requireFields, requireIdArray } = require('../utils/validate');
 const { wrapAll } = require('../utils/wrap');
 const { getProjectAccess } = require('../utils/access');
+const { notify, room, feedRooms, participantRooms } = require('../realtime');
 
 module.exports = wrapAll({
   // University admin applies with shortlisted students (or re-submits after changes were requested)
@@ -55,6 +56,9 @@ module.exports = wrapAll({
       }
       return app;
     });
+    notify({ type: 'application', projectId: project.id, actorId: req.user.id, message: `${req.user.universityName} applied to ${project.title}` },
+      [room.user(project.industry_id)]);
+    notify({ type: 'application', projectId: project.id, actorId: req.user.id }, [room.uniAdmin(req.user.universityId)]);
     res.status(existing[0] ? 200 : 201).json(application);
   },
 
@@ -107,7 +111,7 @@ module.exports = wrapAll({
     requireFields(req.body, ['comment']);
 
     const { rows } = await pool.query(
-      `SELECT a.*, p.industry_id, p.status AS project_status
+      `SELECT a.*, p.industry_id, p.title, p.status AS project_status
        FROM university_applications a JOIN projects p ON p.id = a.project_id
        WHERE a.id = $1`, [req.params.id]);
     const a = rows[0];
@@ -119,6 +123,10 @@ module.exports = wrapAll({
     const { rows: upd } = await pool.query(
       `UPDATE university_applications SET status = $1, review_comment = $2
        WHERE id = $3 RETURNING *`, [newStatus, comment, a.id]);
+    notify({ type: 'application', projectId: a.project_id, actorId: req.user.id,
+      message: action === 'reject' ? `Application not selected: ${a.title}` : `Changes requested on your application: ${a.title}` },
+      [room.uniAdmin(a.university_id)]);
+    notify({ type: 'application', projectId: a.project_id, actorId: req.user.id }, [room.user(req.user.id)]);
     res.json(upd[0]);
   },
 
@@ -148,6 +156,11 @@ module.exports = wrapAll({
          WHERE id = $2 RETURNING *`, [app.university_id, project.id]);
       return p[0];
     });
+    notify({ type: 'project', projectId: project.id, actorId: req.user.id, message: `Your university was awarded: ${project.title}` },
+      [room.uniAdmin(app.university_id)]);
+    // It leaves every feed, and the other applicants' status changed
+    notify({ type: 'project', projectId: project.id, actorId: req.user.id },
+      async () => [...await feedRooms(project), room.user(project.industry_id)]);
     res.json(updated);
   },
 
@@ -187,6 +200,8 @@ module.exports = wrapAll({
         `UPDATE projects SET status = 'assigned', updated_at = now()
          WHERE id = $1 AND status = 'awarded'`, [project.id]);
     });
+    notify({ type: 'project', projectId: project.id, actorId: req.user.id, message: `Team assigned: ${project.title}` },
+      () => participantRooms(project));
     res.status(201).json({ message: 'Students assigned', student_ids: studentIds });
   },
 

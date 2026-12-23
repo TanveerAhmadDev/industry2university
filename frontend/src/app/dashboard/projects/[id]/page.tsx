@@ -17,6 +17,8 @@ import { AdminPanel } from '@/components/project/admin-panel';
 import { ApplicationsPanel } from '@/components/project/applications-panel';
 import { TeamPanel } from '@/components/project/team-panel';
 import { MilestonesPanel } from '@/components/project/milestones-panel';
+import { AcceptPanel } from '@/components/project/accept-panel';
+import { BriefAttachments } from '@/components/project/attachments';
 import { DiscussionPanel } from '@/components/project/discussion-panel';
 
 function Fact({ icon: I, label, value, sub, warn }: { icon: typeof Coins; label: string; value: string; sub?: string | null; warn?: boolean }) {
@@ -81,7 +83,8 @@ export default function ProjectPage() {
   const delivery = ['assigned', 'in_progress', 'completed'].includes(p.status);
   const org = p.company_name || p.industry_name;
   const interestDays = daysUntil(p.interest_deadline);
-  const showProgress = p.status !== 'open' && p.status !== 'cancelled';
+  // Milestones and progress are the university team's own tools; the company doesn't see them
+  const showProgress = rel !== 'owner' && p.status !== 'open' && p.status !== 'cancelled';
 
   return (
     <>
@@ -110,12 +113,15 @@ export default function ProjectPage() {
             <p dir="auto" className="max-w-2xl whitespace-pre-line text-sm leading-6 text-ink/90">{p.description}</p>
           </section>
 
+          <BriefAttachments project={p} />
+
           {user.role === 'student' && rel === 'viewer' && p.status === 'open' && <InterestPanel project={p} />}
           {user.role === 'uni_admin' && <AdminPanel project={p} onChange={reload} />}
           {user.role === 'industry' && rel === 'owner' && <ApplicationsPanel project={p} onChange={reload} />}
 
           {participant && p.status !== 'open' && p.status !== 'cancelled' && <TeamPanel project={p} relation={rel} onChange={reload} />}
-          {participant && delivery && <MilestonesPanel project={p} relation={rel} onChange={reload} />}
+          {participant && rel !== 'owner' && delivery && <MilestonesPanel project={p} relation={rel} onChange={reload} />}
+          {rel === 'owner' && ['assigned', 'in_progress'].includes(p.status) && <AcceptPanel project={p} onChange={reload} />}
           {participant && <DiscussionPanel project={p} />}
         </div>
 
@@ -134,10 +140,10 @@ export default function ProjectPage() {
           <Card className="divide-y divide-line px-4 py-0.5 animate-fade-up">
             <Fact icon={Coins} label="Budget" value={p.budget ? money(p.budget) : 'Not specified'} />
             <Fact icon={CalendarDays} label="Project due" value={fmtDate(p.deadline)} />
-            <Fact icon={Hourglass} label="Student interest closes" value={fmtDate(p.interest_deadline)}
+            {p.interest_deadline && <Fact icon={Hourglass} label="Student interest closes" value={fmtDate(p.interest_deadline)}
               sub={p.status === 'open' ? timeLeft(p.interest_deadline) : null}
-              warn={p.status === 'open' && interestDays !== null && interestDays >= 0 && interestDays <= 3} />
-            <Fact icon={Send} label="University applications close" value={fmtDate(p.application_deadline)} />
+              warn={p.status === 'open' && interestDays !== null && interestDays >= 0 && interestDays <= 3} />}
+            {p.application_deadline && <Fact icon={Send} label="University applications close" value={fmtDate(p.application_deadline)} />}
             <Fact icon={Eye} label="Visible to" value={p.visibility === 'invited_only' ? 'Invited universities' : 'All universities'} />
             <Fact icon={Clock} label="Posted" value={fmtDate(p.created_at)} />
           </Card>

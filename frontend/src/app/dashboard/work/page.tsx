@@ -25,6 +25,7 @@ export default function WorkPage() {
         <ProjectTable
           projects={data || []}
           view="grid"
+          progress
           empty={
             <EmptyState icon={FolderKanban} title={admin ? 'No awarded projects yet' : 'You aren’t assigned to a project yet'}>
               {admin

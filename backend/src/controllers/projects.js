@@ -3,6 +3,7 @@ const ApiError = require('../utils/ApiError');
 const { requireFields } = require('../utils/validate');
 const { wrapAll } = require('../utils/wrap');
 const { getProjectAccess } = require('../utils/access');
+const { notify, feedRooms, participantRooms, room } = require('../realtime');
 
 const SELECT = `
   SELECT p.*, pp.total_milestones, pp.completed_milestones, pp.progress_percent,
@@ -56,6 +57,9 @@ module.exports = wrapAll({
       }
       return rows[0];
     });
+    notify({ type: 'project', projectId: project.id, actorId: req.user.id, message: `New problem posted: ${project.title}` },
+      () => feedRooms(project));
+    notify({ type: 'project', projectId: project.id, actorId: req.user.id }, [room.user(project.industry_id)]);
     res.status(201).json(project);
   },
 
@@ -113,26 +117,28 @@ module.exports = wrapAll({
     const { rows } = await pool.query(
       `UPDATE projects SET status = 'cancelled', updated_at = now()
        WHERE id = $1 RETURNING *`, [project.id]);
+    // Participants get the message; everyone else just sees it leave their feed
+    notify({ type: 'project', projectId: project.id, actorId: req.user.id, message: `Problem cancelled: ${project.title}` },
+      () => participantRooms(project));
+    if (project.status === 'open') {
+      notify({ type: 'project', projectId: project.id, actorId: req.user.id }, () => feedRooms(project));
+    }
     res.json(rows[0]);
   },
 
-  // Industry accepts the final work
+  // Industry accepts the final work. Milestones are the team's own planning tool,
+  // so they do not gate acceptance.
   async accept(req, res) {
     const { project, relation } = await getProjectAccess(req.user, req.params.id);
     if (relation !== 'owner') throw new ApiError(403, 'Only the project owner can accept');
-    if (project.status !== 'in_progress') {
-      throw new ApiError(400, 'Only in-progress projects can be accepted');
-    }
-    const { rows: prog } = await pool.query(
-      'SELECT total_milestones, completed_milestones FROM project_progress WHERE project_id = $1',
-      [project.id]);
-    const { total_milestones: total, completed_milestones: done } = prog[0];
-    if (total === 0 || done < total) {
-      throw new ApiError(400, 'All milestones must be completed before acceptance');
+    if (!['assigned', 'in_progress'].includes(project.status)) {
+      throw new ApiError(400, 'Work can be accepted once the university has assigned its team');
     }
     const { rows } = await pool.query(
       `UPDATE projects SET status = 'completed', updated_at = now()
        WHERE id = $1 RETURNING *`, [project.id]);
+    notify({ type: 'project', projectId: project.id, actorId: req.user.id, message: `Final work accepted: ${project.title}` },
+      () => participantRooms(project));
     res.json(rows[0]);
   },
 });

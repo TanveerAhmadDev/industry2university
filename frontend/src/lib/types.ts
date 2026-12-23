@@ -83,7 +83,10 @@ export interface CommentItem {
 }
 
 export interface FileItem {
-  id: number; file_name: string; file_url: string; created_at: string; uploaded_by_name: string;
+  id: number; file_name: string; created_at: string; uploaded_by_name: string;
+  file_url: string | null;   // links only
+  size_bytes: number | null; // uploads only
+  is_brief: boolean;         // attached to the problem itself
 }
 
 export interface Assignment {

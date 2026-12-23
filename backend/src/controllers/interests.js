@@ -2,6 +2,7 @@ const { pool } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 const { wrapAll } = require('../utils/wrap');
 const { getProjectAccess } = require('../utils/access');
+const { notify, room } = require('../realtime');
 
 module.exports = wrapAll({
   // Student shows interest -> goes to their own university admin only
@@ -16,6 +17,10 @@ module.exports = wrapAll({
        VALUES ($1, $2, $3, $4) RETURNING *`,
       [project.id, req.user.studentId, req.user.universityId, req.body.message || null]
     );
+    // Interest is private to the student's own university: the company is not told
+    notify({ type: 'interest', projectId: project.id, actorId: req.user.id, message: `${req.user.name} is interested in ${project.title}` },
+      [room.uniAdmin(req.user.universityId)]);
+    notify({ type: 'interest', projectId: project.id, actorId: req.user.id }, [room.user(req.user.id)]);
     res.status(201).json(rows[0]);
   },
 
@@ -55,10 +60,14 @@ module.exports = wrapAll({
        FROM projects p
        WHERE si.id = $2 AND si.university_id = $3
          AND p.id = si.project_id AND p.status = 'open'
-       RETURNING si.*`,
+       RETURNING si.*, p.title, (SELECT user_id FROM students WHERE id = si.student_id) AS student_user_id`,
       [status, req.params.id, req.user.universityId]
     );
     if (!rows[0]) throw new ApiError(404, 'Interest not found, or project is no longer open');
-    res.json(rows[0]);
+    const { title, student_user_id: studentUserId, ...interest } = rows[0];
+    const text = { shortlisted: `You’re shortlisted for ${title}`, rejected: `You were not selected for ${title}` }[status];
+    notify({ type: 'interest', projectId: interest.project_id, actorId: req.user.id, message: text }, [room.user(studentUserId)]);
+    notify({ type: 'interest', projectId: interest.project_id, actorId: req.user.id }, [room.uniAdmin(req.user.universityId)]);
+    res.json(interest);
   },
 });

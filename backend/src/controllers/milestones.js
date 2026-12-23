@@ -2,15 +2,23 @@ const { pool, withTransaction } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 const { requireFields } = require('../utils/validate');
 const { wrapAll } = require('../utils/wrap');
-const { getParticipantAccess, getProjectAccess } = require('../utils/access');
+const { getProjectAccess } = require('../utils/access');
+const { notify, participantRooms } = require('../realtime');
 
 const STATUSES = ['pending', 'in_progress', 'completed'];
-const WORKERS = ['university', 'assignee'];   // who may edit milestones
+const WORKERS = ['university', 'assignee'];   // milestones belong to the team, not the company
+
+const tellTeam = (project, req, message) =>
+  notify({ type: 'milestone', projectId: project.id, actorId: req.user.id, message },
+    () => participantRooms(project, { owner: false }));
 
 module.exports = wrapAll({
-  // Visible to industry, university admin and assigned students
+  // Visible to the university admin and assigned students
   async list(req, res) {
-    await getParticipantAccess(req.user, req.params.id);
+    const { relation } = await getProjectAccess(req.user, req.params.id);
+    if (!WORKERS.includes(relation)) {
+      throw new ApiError(403, 'Only the awarded university or assigned students can view milestones');
+    }
     const [{ rows: progress }, { rows: milestones }] = await Promise.all([
       pool.query('SELECT * FROM project_progress WHERE project_id = $1', [req.params.id]),
       pool.query('SELECT * FROM milestones WHERE project_id = $1 ORDER BY position, id',
@@ -35,6 +43,7 @@ module.exports = wrapAll({
        RETURNING *`,
       [project.id, req.body.title, req.body.description || null, req.body.due_date || null]
     );
+    tellTeam(project, req, `New milestone: ${rows[0].title}`);
     res.status(201).json(rows[0]);
   },
 
@@ -78,6 +87,11 @@ module.exports = wrapAll({
       }
       return rows[0];
     });
+    tellTeam(project, req, status === 'completed' ? `Milestone done: ${updated.title}` : undefined);
+    if (status && status !== 'pending' && project.status === 'assigned') {
+      // Work started: the company sees the project's status change
+      notify({ type: 'project', projectId: project.id, actorId: req.user.id }, () => participantRooms(project));
+    }
     res.json(updated);
   },
 });

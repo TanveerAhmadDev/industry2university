@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Building2, Check, GraduationCap, LayoutGrid, MessageSquare, Search, Target, Users } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { Brand, BrandMark } from '@/components/brand';
-import { Kbd, ProgressTrack, Skills, StatusBadge } from '@/components/ui';
+import { Kbd, Skills, StatusBadge } from '@/components/ui';
 import type { ProjectStatus } from '@/lib/types';
 
 const STEPS = [
@@ -11,20 +11,20 @@ const STEPS = [
   { who: 'Student', icon: GraduationCap, text: 'Browses open problems and sends a short note of interest. The note goes to their own university, not to the company.' },
   { who: 'University', icon: Users, text: 'The admin reviews its students’ interest, shortlists the strongest few, and applies on the university’s behalf.' },
   { who: 'Company', icon: Target, text: 'Compares applications side by side, asks for changes where needed, and awards the problem to one university.' },
-  { who: 'Everyone', icon: MessageSquare, text: 'The awarded university assigns students. The team works through milestones, and all three sides see the same progress.' },
+  { who: 'Everyone', icon: MessageSquare, text: 'The awarded university assigns students. Files, questions and status changes reach all three sides live.' },
 ];
 
 const AUDIENCES = [
-  { icon: Building2, title: 'Companies', points: ['A vetted shortlist from each university', 'Side-by-side application review', 'Milestone progress without chasing'] },
+  { icon: Building2, title: 'Companies', points: ['A vetted shortlist from each university', 'Side-by-side application review', 'Live updates without chasing'] },
   { icon: GraduationCap, title: 'Universities', points: ['See every student who enrolls', 'Control which students are put forward', 'Every awarded project in one place'] },
-  { icon: Users, title: 'Students', points: ['Work on real industry briefs', 'Milestones the company can see', 'Your university stays involved'] },
+  { icon: Users, title: 'Students', points: ['Work on real industry briefs', 'Plan the work in milestones', 'Your university stays involved'] },
 ];
 
-const PREVIEW: { title: string; company: string; status: ProjectStatus; skills: string[]; done: number; total: number }[] = [
-  { title: 'Low-cost soil-moisture controller', company: 'Acme Agritech', status: 'in_progress', skills: ['iot', 'embedded c', 'react'], done: 3, total: 5 },
-  { title: 'Crop disease detection from leaf photos', company: 'Acme Agritech', status: 'open', skills: ['python', 'ml'], done: 0, total: 0 },
-  { title: 'Patient queue display for rural clinics', company: 'CareLink', status: 'assigned', skills: ['react', 'node'], done: 0, total: 4 },
-  { title: 'Cold-chain temperature logger', company: 'CareLink', status: 'completed', skills: ['iot', 'flutter'], done: 4, total: 4 },
+const PREVIEW: { title: string; company: string; status: ProjectStatus; skills: string[] }[] = [
+  { title: 'Low-cost soil-moisture controller', company: 'Acme Agritech', status: 'in_progress', skills: ['iot', 'embedded c', 'react'] },
+  { title: 'Crop disease detection from leaf photos', company: 'Acme Agritech', status: 'open', skills: ['python', 'ml'] },
+  { title: 'Patient queue display for rural clinics', company: 'CareLink', status: 'assigned', skills: ['react', 'node'] },
+  { title: 'Cold-chain temperature logger', company: 'CareLink', status: 'completed', skills: ['iot', 'flutter'] },
 ];
 
 /** A static picture of the dashboard, built from the app's own components */
@@ -48,12 +48,11 @@ function ProductPreview() {
           </div>
           <ul className="divide-y divide-line">
             {PREVIEW.map((p) => (
-              <li key={p.title} className="grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-2.5 sm:grid-cols-[1fr_96px_auto]">
+              <li key={p.title} className="grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-2.5">
                 <div className="min-w-0">
                   <p className="truncate text-[12px] font-medium">{p.title}</p>
                   <div className="mt-1 flex items-center gap-2"><span className="text-[11px] text-muted">{p.company}</span><Skills items={p.skills} max={2} /></div>
                 </div>
-                <ProgressTrack total={p.total} done={p.done} showLabel={false} className="max-sm:hidden" />
                 <StatusBadge status={p.status} size="sm" />
               </li>
             ))}
@@ -96,7 +95,7 @@ export default function Landing() {
               </h1>
               <p className="mt-5 max-w-xl text-base text-muted sm:text-lg">
                 Companies post a problem. Universities decide which of their students are ready for it.
-                Everyone follows the same milestones until the work is accepted.
+                Everyone sees updates live until the work is accepted.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-2.5">
                 <Link href={primary.href} className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-accent-fg hover:bg-accent/90">
